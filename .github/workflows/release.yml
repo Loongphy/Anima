@@ -158,7 +158,7 @@ jobs:
             - **Firefox (121+ MV3)**:
               1. Download **`anima-bridge-firefox.xpi`** from the assets below.
               2. Open `about:debugging#/runtime/this-firefox` &rarr; **Load Temporary Add-on** and select `anima-bridge-firefox.xpi` (or install directly in Firefox Developer Edition / Nightly with signature enforcement disabled).
-            - Start the daemon (`anima init --root /path/to/workspace && anima start`), then open **ChatGPT** (`chatgpt.com`), **Google Gemini** (`gemini.google.com`), or **Google AI Studio** (`aistudio.google.com`).
+            - Start the daemon (`anima init --root /path/to/workspace && anima start`), then open **Arena** (`arena.ai`), **ChatGPT** (`chatgpt.com`), **Google Gemini** (`gemini.google.com`), or **Google AI Studio** (`aistudio.google.com`).
 
             ### Release Assets & Checksums
             All binaries and packages are verified against `SHA256SUMS.txt`:

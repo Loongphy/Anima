@@ -53,7 +53,7 @@ Bridge detects & stabilizes  →  approval gate / Full Auto  →  daemon execute
 Bridge normalizes & inserts <anima_result>  →  auto-sends  →  model continues
 ```
 
-Works on **14 chat sites** — **Gemini**, **Google AI Studio**, and **ChatGPT** are verified first-class (end-to-end auto-loop, ProseMirror/Quill insertion, inline composer chip, and first-turn URL migration), plus Claude, DeepSeek, Grok, Kimi, Qwen, Perplexity, Mistral, OpenRouter, T3 Chat, GitHub Copilot, and Z.ai.
+Works on **15 chat sites** — **Gemini**, **Google AI Studio**, **ChatGPT**, and **Arena (`arena.ai`)** are verified first-class (end-to-end auto-loop, ProseMirror/Tiptap/Quill insertion, inline composer chip, and first-turn URL migration), plus Claude, DeepSeek, Grok, Kimi, Qwen, Perplexity, Mistral, OpenRouter, T3 Chat, GitHub Copilot, and Z.ai.
 
 ---
 
@@ -475,7 +475,7 @@ Anima is built for autonomy on a developer workstation. What that actually buys 
 ```mermaid
 flowchart LR
     subgraph Browser["1. Browser — Anima Bridge (Shadow DOM, MV3)"]
-        DOM["Decoupled Site Registry (14 sites)\nVerified First-Class: Gemini · AI Studio (Chat + /apps) · ChatGPT\nStandard: Claude · DeepSeek · Grok · Kimi +7"]
+        DOM["Decoupled Site Registry (15 sites)\nVerified First-Class: Gemini · AI Studio (Chat + /apps) · ChatGPT · Arena\nStandard: Claude · DeepSeek · Grok · Kimi +7"]
         UI["Light/Dark Shadow DOM UI + Inline Chip\nTools · Full Auto · Countdown · Auth Cards · .txt Attach"]
         Clients["WS (mcp-v1) & SSE Clients\nInstant Settings Sync · MV3 Alarms Keepalive"]
         DOM <--> UI <--> Clients
@@ -559,7 +559,7 @@ sequenceDiagram
 | `daemon/src/tools/`, `sandbox.rs`, `grants.rs`, `audit.rs` | 13 built-in tools, `PathSandbox` + `CommandGuard`, two-phase `propose_capability` grants, JSONL audit logger |
 | `daemon/src/upstream/` | Child `stdio` MCP multiplexer with tool namespacing and `list_changed` forwarding |
 | `extension/src/background/` & `extension/src/mcp/` | MV3 service worker, WS/SSE clients, keepalive alarms, `ANIMA_SETTINGS_UPDATED` / `ANIMA_STATE_UPDATED` broadcasts |
-| `extension/src/content/adapters/` | 14 decoupled chat adapters (`gemini.ts`, `aistudio.ts`, declarative `base.ts` + 12 sites, live `domUtils.ts`) |
+| `extension/src/content/adapters/` | 15 decoupled chat adapters (`gemini.ts`, `aistudio.ts`, `chatgpt.ts`, `arena.ts`, declarative `base.ts` + 11 sites, live `domUtils.ts`) |
 | `extension/src/content/ui/` & `extension/src/popup/` | Light/Dark Shadow-DOM Drawer, Inline Chip, Toolbar Popup, transparent vector/PNG icons |
 | `extension/src/shared/` | `promptBuilder.ts`, `callParser.ts`, `approvalPlan.ts`, `batchExecutor.ts`, `autoRounds.ts`, `settings.ts`, `i18n.ts` |
 

@@ -53,7 +53,7 @@ Bridge detecta y estabiliza  →  puerta de aprobación / Full Auto  →  daemon
 Bridge normaliza e inserta <anima_result>  →  autoenvía  →  el modelo continúa
 ```
 
-Funciona en **14 sitios de chat**: **Gemini**, **Google AI Studio** y **ChatGPT** están verificados como ciudadanos de primera clase (bucle automático completo, inserción ProseMirror/Quill, chip en línea y migración de URL en el primer turno), además de Claude, DeepSeek, Grok, Kimi, Qwen, Perplexity, Mistral, OpenRouter, T3 Chat, GitHub Copilot y Z.ai.
+Funciona en **15 sitios de chat**: **Gemini**, **Google AI Studio**, **ChatGPT** y **Arena (`arena.ai`)** están verificados como ciudadanos de primera clase (bucle automático completo, inserción ProseMirror/Tiptap/Quill, chip en línea y migración de URL en el primer turno), además de Claude, DeepSeek, Grok, Kimi, Qwen, Perplexity, Mistral, OpenRouter, T3 Chat, GitHub Copilot y Z.ai.
 
 ---
 
@@ -475,7 +475,7 @@ Anima está pensado para autonomía en una estación de trabajo de desarrollo. L
 ```mermaid
 flowchart LR
     subgraph Browser["1. Navegador — Anima Bridge (Shadow DOM, MV3)"]
-        DOM["Registro desacoplado de sitios (14)\nPrincipales verificados: Gemini · AI Studio (Chat + /apps) · ChatGPT\nEstándar: Claude · DeepSeek · Grok · Kimi +7"]
+        DOM["Registro desacoplado de sitios (15)\nPrincipales verificados: Gemini · AI Studio (Chat + /apps) · ChatGPT · Arena\nEstándar: Claude · DeepSeek · Grok · Kimi +7"]
         UI["UI Shadow DOM Claro/Oscuro + Chip en línea\nHerramientas · Full Auto · Cuenta atrás · Tarjetas · .txt"]
         Clients["Clientes WS (mcp-v1) y SSE\nSincronización instantánea · Keepalive MV3 alarms"]
         DOM <--> UI <--> Clients
@@ -559,7 +559,7 @@ sequenceDiagram
 | `daemon/src/tools/`, `sandbox.rs`, `grants.rs`, `audit.rs` | 13 herramientas integradas, `PathSandbox` + `CommandGuard`, concesiones en dos fases, auditoría JSONL |
 | `daemon/src/upstream/` | Multiplexor `stdio` para servidores MCP hijos con espacios de nombres y `list_changed` |
 | `extension/src/background/` & `extension/src/mcp/` | Service worker MV3, clientes WS/SSE, alarmas keepalive, difusiones `ANIMA_STATE_UPDATED` y `ANIMA_SETTINGS_UPDATED` |
-| `extension/src/content/adapters/` | 14 adaptadores desacoplados (`gemini.ts`, `aistudio.ts`, `base.ts` declarativo y `domUtils.ts` en vivo) |
+| `extension/src/content/adapters/` | 15 adaptadores desacoplados (`gemini.ts`, `aistudio.ts`, `chatgpt.ts`, `arena.ts`, `base.ts` declarativo y `domUtils.ts` en vivo) |
 | `extension/src/content/ui/` & `extension/src/popup/` | Panel Shadow-DOM claro/oscuro, chip en línea, popup de barra e iconos transparentes |
 | `extension/src/shared/` | `promptBuilder.ts`, `callParser.ts`, `approvalPlan.ts`, `batchExecutor.ts`, `autoRounds.ts`, `settings.ts`, `i18n.ts` |
 

@@ -13,6 +13,7 @@ export type SiteId =
   | 't3chat'
   | 'ghcopilot'
   | 'z'
+  | 'arena'
   | 'generic';
 
 export interface SiteAdapter {

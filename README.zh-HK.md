@@ -53,7 +53,7 @@ Bridge 偵測並防抖穩定  →  審批閘門 / 全自動模式  →  daemon �
 Bridge 正規化並插入 <anima_result>  →  自動送出  →  模型繼續
 ```
 
-支援 **14 個對話網站**——**Gemini**、**Google AI Studio** 與 **ChatGPT** 皆為實機驗證的一等公民（完整支援全自動閉環、ProseMirror/Quill 插入、輸入框內聯晶片與首輪 URL 遷移），另有 Claude、DeepSeek、Grok、Kimi、Qwen、Perplexity、Mistral、OpenRouter、T3 Chat、GitHub Copilot 與 Z.ai。
+支援 **15 個對話網站**——**Gemini**、**Google AI Studio**、**ChatGPT** 與 **Arena（`arena.ai`）** 皆為實機驗證的一等公民（完整支援全自動閉環、ProseMirror/Tiptap/Quill 插入、輸入框內聯晶片與首輪 URL 遷移），另有 Claude、DeepSeek、Grok、Kimi、Qwen、Perplexity、Mistral、OpenRouter、T3 Chat、GitHub Copilot 與 Z.ai。
 
 ---
 
@@ -475,7 +475,7 @@ Anima 是為開發者工作站上的自主運作而設計的。它實際提供�
 ```mermaid
 flowchart LR
     subgraph Browser["1. 瀏覽器 — Anima Bridge (Shadow DOM, MV3)"]
-        DOM["解耦站點註冊表 (14 站)\n主力實機驗證: Gemini · AI Studio (Chat + /apps) · ChatGPT\n標準: Claude · DeepSeek · Grok · Kimi +7"]
+        DOM["解耦站點註冊表 (15 站)\n主力實機驗證: Gemini · AI Studio (Chat + /apps) · ChatGPT · Arena\n標準: Claude · DeepSeek · Grok · Kimi +7"]
         UI["淺/深色 Shadow DOM UI + Inline Chip\n工具 · 全自動 · 倒數 · 授權卡 · .txt 附件"]
         Clients["WS (mcp-v1) 與 SSE 用戶端\n設定即時同步 · MV3 Alarms 保活"]
         DOM <--> UI <--> Clients
@@ -559,7 +559,7 @@ sequenceDiagram
 | `daemon/src/tools/`, `sandbox.rs`, `grants.rs`, `audit.rs` | 13 個內建工具、`PathSandbox` + `CommandGuard`、兩階段 `propose_capability` 授權、JSONL 審計日誌 |
 | `daemon/src/upstream/` | 子行程 `stdio` MCP 多工器與 `list_changed` 轉發 |
 | `extension/src/background/` & `extension/src/mcp/` | MV3 Service Worker、WS/SSE 用戶端、保活鬧鐘、`ANIMA_STATE_UPDATED` / `ANIMA_SETTINGS_UPDATED` 廣播 |
-| `extension/src/content/adapters/` | 14 站點解耦轉接器（`gemini.ts`、`aistudio.ts`、宣告式 `base.ts` 與 `domUtils.ts`） |
+| `extension/src/content/adapters/` | 15 站點解耦轉接器（`gemini.ts`、`aistudio.ts`、`chatgpt.ts`、`arena.ts`、宣告式 `base.ts` 與 `domUtils.ts`） |
 | `extension/src/content/ui/` & `extension/src/popup/` | 淺/深色 Shadow-DOM 抽屜、快捷晶片、工具列彈窗與透明底向量/PNG 圖示 |
 | `extension/src/shared/` | `promptBuilder.ts`、`callParser.ts`、`approvalPlan.ts`、`batchExecutor.ts`、`autoRounds.ts`、`settings.ts`、`i18n.ts` |
 

@@ -2,19 +2,22 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   AdapterRegistry,
+  classifyArenaButton,
   classifyGeminiButtonIconOrLabel,
   isAiStudioAppsRoute,
   isSameAiStudioConversation,
+  isSameArenaConversation,
   isSameChatGptConversation,
   isSameGeminiConversation,
   listRegisteredAdapters,
+  pickLatestArenaTurn,
   resolveSiteAdapter,
 } from '../src/content/adapters/index.ts';
 import { resolveInlineMountTarget } from '../src/content/ui/InlineChip.ts';
 
-test('defaultRegistry registers all 14 decoupled site adapters with Google primary tier first', () => {
+test('defaultRegistry registers all 15 decoupled site adapters with Google primary tier first', () => {
   const list = listRegisteredAdapters();
-  assert.equal(list.length, 14);
+  assert.equal(list.length, 15);
   assert.equal(list[0].id, 'gemini');
   assert.equal(list[0].tier, 'primary');
   assert.equal(list[1].id, 'aistudio');
@@ -40,6 +43,9 @@ test('defaultRegistry registers all 14 decoupled site adapters with Google prima
     { host: 'github.com', path: '/copilot/c/123', expectedId: 'ghcopilot' },
     { host: 'github.com', path: '/tianrking/Anima', expectedId: 'generic' },
     { host: 'chat.z.ai', expectedId: 'z' },
+    { host: 'arena.ai', expectedId: 'arena' },
+    { host: 'www.arena.ai', expectedId: 'arena' },
+    { host: 'lmarena.ai', expectedId: 'arena' },
     { host: 'example.com', expectedId: 'generic' },
   ];
 
@@ -170,4 +176,65 @@ test('resolveInlineMountTarget never mounts inside a button element', () => {
     closest: (sel: string) => (sel === 'button' ? button : null),
   } as unknown as Element;
   assert.equal(resolveInlineMountTarget(innerIcon), toolbar);
+});
+
+test('isSameArenaConversation preserves turn state across first-turn landing -> /c/<id> migration', () => {
+  assert.equal(
+    isSameArenaConversation('https://arena.ai/', 'https://arena.ai/c/019abc-def'),
+    true,
+  );
+  assert.equal(
+    isSameArenaConversation('https://arena.ai/chat', 'https://arena.ai/c/019abc-def'),
+    true,
+  );
+  assert.equal(
+    isSameArenaConversation('https://arena.ai/', 'https://arena.ai/agent/019abc-def'),
+    true,
+  );
+  assert.equal(
+    isSameArenaConversation('https://arena.ai/c/aaa', 'https://arena.ai/c/bbb'),
+    false,
+  );
+  assert.equal(
+    isSameArenaConversation('https://arena.ai/c/aaa', 'https://arena.ai/'),
+    false,
+  );
+  assert.equal(
+    isSameArenaConversation('https://arena.ai/', 'https://lmarena.ai/c/aaa'),
+    false,
+  );
+});
+
+test('classifyArenaButton distinguishes send, stop, and rerun controls sharing data-perf-target="send"', () => {
+  assert.equal(
+    classifyArenaButton({ ariaLabel: 'Send message', perfTarget: 'send', type: 'button' }),
+    'send',
+  );
+  assert.equal(
+    classifyArenaButton({ ariaLabel: null, perfTarget: 'send', type: 'button' }),
+    'send',
+  );
+  assert.equal(
+    classifyArenaButton({ ariaLabel: 'Stop generation', perfTarget: 'send', type: 'button' }),
+    'stop',
+  );
+  assert.equal(
+    classifyArenaButton({ ariaLabel: 'Stop generating', perfTarget: 'send', type: 'button' }),
+    'stop',
+  );
+  assert.equal(
+    classifyArenaButton({ ariaLabel: null, perfTarget: 'send', hasStopRect: true }),
+    'stop',
+  );
+  assert.equal(
+    classifyArenaButton({ ariaLabel: 'Rerun stopped messages', perfTarget: 'send', type: 'button' }),
+    'other',
+  );
+});
+
+test('pickLatestArenaTurn handles flex-col-reverse and normal DOM ordering', () => {
+  assert.equal(pickLatestArenaTurn([], true), null);
+  assert.equal(pickLatestArenaTurn([], false), null);
+  assert.equal(pickLatestArenaTurn(['newest', 'middle', 'oldest'], true), 'newest');
+  assert.equal(pickLatestArenaTurn(['oldest', 'middle', 'newest'], false), 'newest');
 });

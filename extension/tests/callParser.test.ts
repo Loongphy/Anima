@@ -114,3 +114,22 @@ test('formatParseErrorFeedback produces an actionable <anima_result> error block
   assert.match(feedback, /Invalid JSON/);
   assert.match(feedback, /```xml/);
 });
+
+test('does not let an unclosed <anima_call> mention swallow a later closed block', () => {
+  const text = [
+    '我向系统发送 <anima_call name="get_battery_quick">（我在上一轮已经发出了）。',
+    '',
+    '```xml',
+    '<anima_call id="c1" name="get_battery_quick">',
+    '{}',
+    '</anima_call>',
+    '```',
+  ].join('\n');
+
+  const calls = parseAnimaCalls(text);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].parseError, undefined);
+  assert.equal(calls[0].id, 'c1');
+  assert.equal(calls[0].name, 'get_battery_quick');
+  assert.deepEqual(calls[0].arguments, {});
+});

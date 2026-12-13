@@ -45,7 +45,11 @@
     "*://t3.chat/*",
     "*://github.com/copilot*",
     "*://chat.z.ai/*",
-    "*://z.ai/*"
+    "*://z.ai/*",
+    "*://arena.ai/*",
+    "*://*.arena.ai/*",
+    "*://lmarena.ai/*",
+    "*://*.lmarena.ai/*"
   ],
   "content_scripts": [
     {
@@ -71,7 +75,11 @@
         "*://t3.chat/*",
         "*://github.com/copilot*",
         "*://chat.z.ai/*",
-        "*://z.ai/*"
+        "*://z.ai/*",
+        "*://arena.ai/*",
+        "*://*.arena.ai/*",
+        "*://lmarena.ai/*",
+        "*://*.lmarena.ai/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle"

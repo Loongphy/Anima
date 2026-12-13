@@ -1,6 +1,7 @@
 import { aiStudioAdapter } from './aistudio.ts';
 import { createSiteAdapter } from './base.ts';
 import { geminiAdapter } from './gemini.ts';
+import { arenaAdapter } from './sites/arena.ts';
 import { chatGptAdapter } from './sites/chatgpt.ts';
 import { claudeAdapter } from './sites/claude.ts';
 import { deepSeekAdapter } from './sites/deepseek.ts';
@@ -54,7 +55,7 @@ export class AdapterRegistry {
 }
 
 /**
- * Decoupled registry: primary Google platforms first, followed by 12 independent
+ * Decoupled registry: primary Google platforms first, followed by 13 independent
  * Web AI modules, falling back cleanly to `genericAdapter`.
  */
 export const defaultRegistry = new AdapterRegistry()
@@ -71,4 +72,5 @@ export const defaultRegistry = new AdapterRegistry()
   .register(openRouterAdapter)
   .register(t3ChatAdapter)
   .register(ghCopilotAdapter)
-  .register(zAdapter);
+  .register(zAdapter)
+  .register(arenaAdapter);
