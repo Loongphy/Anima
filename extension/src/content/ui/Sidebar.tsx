@@ -393,7 +393,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ adapter, isActive, onThemeChan
           }
 
           const before = adapter.getInputText();
-          if (!adapter.insertText(textToInsert)) {
+          if (!(await adapter.insertText(textToInsert))) {
             showToast(tRef.current('toastInsertFailed'));
             return;
           }
@@ -911,17 +911,21 @@ export const Sidebar: React.FC<SidebarProps> = ({ adapter, isActive, onThemeChan
     if (!inlineChipRef.current) {
       inlineChipRef.current = new InlineChipController();
     }
-    inlineChipRef.current.sync({
-      enabled: settingsRef.current.showInlineChip,
-      anchor: adapter.getInlineAnchor(),
-      status: snapshot.status,
-      enabledCount: enabledTools.size,
-      totalCount: snapshot.counts.total,
-      pendingAuthCount: snapshot.pendingGrants.length + pendingCalls.length,
-      theme: effectiveTheme,
-      onInsertTools: () => insertInstructionsRef.current(),
-      onOpenSidebar: () => setOpen(true),
-    });
+    try {
+      inlineChipRef.current.sync({
+        enabled: settingsRef.current.showInlineChip,
+        anchor: adapter.getInlineAnchor(),
+        status: snapshot.status,
+        enabledCount: enabledTools.size,
+        totalCount: snapshot.counts.total,
+        pendingAuthCount: snapshot.pendingGrants.length + pendingCalls.length,
+        theme: effectiveTheme,
+        onInsertTools: () => insertInstructionsRef.current(),
+        onOpenSidebar: () => setOpen(true),
+      });
+    } catch {
+      // Host DOM mutations or Trusted Types policies must not unmount the sidebar
+    }
   }, [
     adapter,
     effectiveTheme,
@@ -948,14 +952,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ adapter, isActive, onThemeChan
     const scan = () => {
       frame = undefined;
       if (!isActive()) return;
-      scanDomCalls();
-      syncInlineChip();
+      try {
+        scanDomCalls();
+      } catch {
+        // Keep observer alive across transient site DOM errors
+      }
+      try {
+        syncInlineChip();
+      } catch {
+        // Keep observer alive across transient anchor errors
+      }
     };
     const scheduleScan = () => {
       frame ??= requestAnimationFrame(scan);
     };
     const observer = new MutationObserver(scheduleScan);
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
     const interval = setInterval(() => {
       if (isActive()) scheduleScan();
     }, 600);
@@ -1083,7 +1099,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ adapter, isActive, onThemeChan
 
     if (!isActive()) return;
     const instructions = buildAnimaInstructions(targetTools, routedQuery);
-    const ok = adapter.insertText(instructions);
+    const ok = await adapter.insertText(instructions);
     showToast(
       ok
         ? `Inserted ${targetTools.length} tool specs${routedQuery ? ' (BM25 routed)' : ''}`

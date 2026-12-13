@@ -53,7 +53,7 @@ Bridge 偵測並防抖穩定  →  審批閘門 / 全自動模式  →  daemon �
 Bridge 正規化並插入 <anima_result>  →  自動送出  →  模型繼續
 ```
 
-支援 **14 個對話網站**——Gemini 與 Google AI Studio 為一等公民，另有 ChatGPT、Claude、DeepSeek、Grok、Kimi、Qwen、Perplexity、Mistral、OpenRouter、T3 Chat、GitHub Copilot 與 Z.ai。
+支援 **14 個對話網站**——**Gemini**、**Google AI Studio** 與 **ChatGPT** 皆為實機驗證的一等公民（完整支援全自動閉環、ProseMirror/Quill 插入、輸入框內聯晶片與首輪 URL 遷移），另有 Claude、DeepSeek、Grok、Kimi、Qwen、Perplexity、Mistral、OpenRouter、T3 Chat、GitHub Copilot 與 Z.ai。
 
 ---
 
@@ -475,7 +475,7 @@ Anima 是為開發者工作站上的自主運作而設計的。它實際提供�
 ```mermaid
 flowchart LR
     subgraph Browser["1. 瀏覽器 — Anima Bridge (Shadow DOM, MV3)"]
-        DOM["解耦站點註冊表 (14 站)\n主力: Gemini · AI Studio (Chat + /apps)\n標準: ChatGPT · Claude · DeepSeek · Grok +8"]
+        DOM["解耦站點註冊表 (14 站)\n主力實機驗證: Gemini · AI Studio (Chat + /apps) · ChatGPT\n標準: Claude · DeepSeek · Grok · Kimi +7"]
         UI["淺/深色 Shadow DOM UI + Inline Chip\n工具 · 全自動 · 倒數 · 授權卡 · .txt 附件"]
         Clients["WS (mcp-v1) 與 SSE 用戶端\n設定即時同步 · MV3 Alarms 保活"]
         DOM <--> UI <--> Clients

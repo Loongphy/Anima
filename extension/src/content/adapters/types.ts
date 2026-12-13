@@ -23,7 +23,7 @@ export interface SiteAdapter {
   subMode?(): string | undefined;
   isSameConversation(prevUrl: string, nextUrl: string): boolean;
   getInputText(): string;
-  insertText(text: string): boolean;
+  insertText(text: string): boolean | Promise<boolean>;
   attachFile(file: File): Promise<boolean>;
   getInlineAnchor(): Element | null;
   clickSend(): boolean;

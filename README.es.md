@@ -53,7 +53,7 @@ Bridge detecta y estabiliza  →  puerta de aprobación / Full Auto  →  daemon
 Bridge normaliza e inserta <anima_result>  →  autoenvía  →  el modelo continúa
 ```
 
-Funciona en **14 sitios de chat**: Gemini y Google AI Studio como ciudadanos de primera clase, además de ChatGPT, Claude, DeepSeek, Grok, Kimi, Qwen, Perplexity, Mistral, OpenRouter, T3 Chat, GitHub Copilot y Z.ai.
+Funciona en **14 sitios de chat**: **Gemini**, **Google AI Studio** y **ChatGPT** están verificados como ciudadanos de primera clase (bucle automático completo, inserción ProseMirror/Quill, chip en línea y migración de URL en el primer turno), además de Claude, DeepSeek, Grok, Kimi, Qwen, Perplexity, Mistral, OpenRouter, T3 Chat, GitHub Copilot y Z.ai.
 
 ---
 
@@ -475,7 +475,7 @@ Anima está pensado para autonomía en una estación de trabajo de desarrollo. L
 ```mermaid
 flowchart LR
     subgraph Browser["1. Navegador — Anima Bridge (Shadow DOM, MV3)"]
-        DOM["Registro desacoplado de sitios (14)\nPrincipales: Gemini · AI Studio (Chat + /apps)\nEstándar: ChatGPT · Claude · DeepSeek · Grok +8"]
+        DOM["Registro desacoplado de sitios (14)\nPrincipales verificados: Gemini · AI Studio (Chat + /apps) · ChatGPT\nEstándar: Claude · DeepSeek · Grok · Kimi +7"]
         UI["UI Shadow DOM Claro/Oscuro + Chip en línea\nHerramientas · Full Auto · Cuenta atrás · Tarjetas · .txt"]
         Clients["Clientes WS (mcp-v1) y SSE\nSincronización instantánea · Keepalive MV3 alarms"]
         DOM <--> UI <--> Clients

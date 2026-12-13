@@ -27,6 +27,8 @@ function mountAnimaBridge() {
   const host = document.createElement('div');
   host.id = HOST_ID;
   host.setAttribute('data-theme', 'light');
+  host.style.cssText =
+    'display:block!important;visibility:visible!important;opacity:1!important;position:static!important;';
   document.documentElement.appendChild(host);
 
   const shadow = host.attachShadow({ mode: 'open' });
@@ -39,9 +41,22 @@ function mountAnimaBridge() {
 
   const root = createRoot(container);
   let disposed = false;
+
+  function ensureAttached() {
+    if (!disposed && !host.isConnected && hasRuntimeContext()) {
+      document.documentElement.appendChild(host);
+    }
+  }
+
+  const hostObserver = new MutationObserver(() => {
+    ensureAttached();
+  });
+  hostObserver.observe(document.documentElement, { childList: true });
+
   function dispose() {
     if (disposed) return;
     disposed = true;
+    hostObserver.disconnect();
     root.unmount();
     host.remove();
   }
@@ -49,10 +64,16 @@ function mountAnimaBridge() {
     if (!hasRuntimeContext()) dispose();
   });
   function isActive() {
-    if (disposed || !host.isConnected) return false;
-    if (hasRuntimeContext()) return true;
-    queueMicrotask(dispose);
-    return false;
+    if (disposed) return false;
+    if (!hasRuntimeContext()) {
+      queueMicrotask(dispose);
+      return false;
+    }
+    if (!host.isConnected) {
+      ensureAttached();
+      return host.isConnected;
+    }
+    return true;
   }
 
   root.render(

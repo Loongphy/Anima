@@ -3,6 +3,7 @@ import type { SiteAdapter } from './types.ts';
 
 export { aiStudioAdapter, isAiStudioAppsRoute, isSameAiStudioConversation } from './aistudio.ts';
 export { createSiteAdapter, type DeclarativeSiteSpec } from './base.ts';
+export { chatGptAdapter, isSameChatGptConversation } from './sites/chatgpt.ts';
 export {
   classifyGeminiButtonIconOrLabel,
   geminiAdapter,

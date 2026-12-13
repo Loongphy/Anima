@@ -5,10 +5,12 @@ import {
   classifyGeminiButtonIconOrLabel,
   isAiStudioAppsRoute,
   isSameAiStudioConversation,
+  isSameChatGptConversation,
   isSameGeminiConversation,
   listRegisteredAdapters,
   resolveSiteAdapter,
 } from '../src/content/adapters/index.ts';
+import { resolveInlineMountTarget } from '../src/content/ui/InlineChip.ts';
 
 test('defaultRegistry registers all 14 decoupled site adapters with Google primary tier first', () => {
   const list = listRegisteredAdapters();
@@ -119,4 +121,53 @@ test('classifyGeminiButtonIconOrLabel handles locale-agnostic Material icons and
   assert.equal(classifyGeminiButtonIconOrLabel(null, '停止回應', ''), 'stop');
   assert.equal(classifyGeminiButtonIconOrLabel(null, '停止回答', ''), 'stop');
   assert.equal(classifyGeminiButtonIconOrLabel(null, '', 'send-button stop'), 'stop');
+});
+
+test('isSameChatGptConversation preserves turn state across first-turn / -> /c/<id> migration', () => {
+  assert.equal(
+    isSameChatGptConversation('https://chatgpt.com/', 'https://chatgpt.com/c/6901abc-def'),
+    true,
+  );
+  assert.equal(
+    isSameChatGptConversation('https://chatgpt.com/?model=gpt-5', 'https://chatgpt.com/c/6901abc-def'),
+    true,
+  );
+  assert.equal(
+    isSameChatGptConversation('https://chatgpt.com/g/g-12345-helper', 'https://chatgpt.com/g/g-12345-helper/c/conv99'),
+    true,
+  );
+  assert.equal(
+    isSameChatGptConversation('https://chatgpt.com/g/g-12345-helper/project', 'https://chatgpt.com/g/g-12345-helper/c/conv99'),
+    true,
+  );
+  assert.equal(
+    isSameChatGptConversation('https://chatgpt.com/c/aaa', 'https://chatgpt.com/c/bbb'),
+    false,
+  );
+  assert.equal(
+    isSameChatGptConversation('https://chatgpt.com/c/aaa', 'https://chatgpt.com/'),
+    false,
+  );
+  assert.equal(
+    isSameChatGptConversation('https://chatgpt.com/', 'https://chat.openai.com/c/aaa'),
+    false,
+  );
+});
+
+test('resolveInlineMountTarget never mounts inside a button element', () => {
+  assert.equal(resolveInlineMountTarget(null), null);
+
+  const container = { tagName: 'DIV', parentElement: null } as unknown as Element;
+  assert.equal(resolveInlineMountTarget(container), container);
+
+  const toolbar = { tagName: 'DIV', parentElement: null } as unknown as Element;
+  const button = { tagName: 'BUTTON', parentElement: toolbar } as unknown as Element;
+  assert.equal(resolveInlineMountTarget(button), toolbar);
+
+  const innerIcon = {
+    tagName: 'SVG',
+    parentElement: button,
+    closest: (sel: string) => (sel === 'button' ? button : null),
+  } as unknown as Element;
+  assert.equal(resolveInlineMountTarget(innerIcon), toolbar);
 });
