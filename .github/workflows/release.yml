@@ -149,6 +149,8 @@ jobs:
             irm https://raw.githubusercontent.com/tianrking/Anima/main/scripts/install.ps1 | iex
             ```
 
+            > **Upgrading from v0.2.6?** The `anima` daemon has **no functional or protocol changes** in `v0.2.7` (version metadata is aligned only so fresh `curl` installs stay in sync without mismatch warnings). Existing `v0.2.6` daemon users do **not** need to reinstall the CLI — simply update **Anima Bridge** to `v0.2.7`.
+
             ### 2. Browser Extensions (`Anima Bridge`)
             - **Chrome / Edge / Brave / Arc**:
               1. Download **`anima-bridge-chrome.zip`** from the assets below and unzip it.
@@ -156,7 +158,7 @@ jobs:
             - **Firefox (121+ MV3)**:
               1. Download **`anima-bridge-firefox.xpi`** from the assets below.
               2. Open `about:debugging#/runtime/this-firefox` &rarr; **Load Temporary Add-on** and select `anima-bridge-firefox.xpi` (or install directly in Firefox Developer Edition / Nightly with signature enforcement disabled).
-            - Start the daemon (`anima init --root /path/to/workspace && anima start`), then open **Google Gemini** (`gemini.google.com`) or **Google AI Studio** (`aistudio.google.com`).
+            - Start the daemon (`anima init --root /path/to/workspace && anima start`), then open **ChatGPT** (`chatgpt.com`), **Google Gemini** (`gemini.google.com`), or **Google AI Studio** (`aistudio.google.com`).
 
             ### Release Assets & Checksums
             All binaries and packages are verified against `SHA256SUMS.txt`:
