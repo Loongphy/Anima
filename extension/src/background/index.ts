@@ -376,7 +376,12 @@ async function handleMessage(msg: RuntimeRequest): Promise<unknown> {
       const text = (res.content ?? [])
         .map(c => c.text ?? JSON.stringify(c))
         .join('\n');
-      return { ok: true, text, isError: Boolean(res.isError) };
+      // Only the built-in, sandbox-checked attach_file may pass binary payloads
+      // to content scripts. Upstream tools cannot forge a composer attachment.
+      const attachment = msg.name === 'attach_file' && !res.isError
+        ? res.structuredContent?.animaAttachment
+        : undefined;
+      return { ok: true, text, isError: Boolean(res.isError), attachment };
     }
 
     case 'ANIMA_ROUTE_TOOLS': {
