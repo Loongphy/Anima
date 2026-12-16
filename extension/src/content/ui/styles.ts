@@ -89,14 +89,6 @@ ${ANIMA_THEME_CSS}
   white-space: nowrap;
 }
 
-.anima-daemon-version-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-}
-
 .anima-tabs {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:5px;margin:12px 14px 2px;background:var(--anima-surface);border:1px solid var(--anima-border);border-radius:12px;
 }
@@ -466,8 +458,6 @@ ${ANIMA_THEME_CSS}
 .anima-connection-dot.connected { background:#10b981; }
 .anima-connection-dot.connecting { background:var(--anima-focus); }
 .anima-connection-dot.error { background:var(--anima-error-text); }
-.anima-daemon-version-row { margin-top:9px;margin-left:17px;font-size:11px; }
-.anima-daemon-version-row strong { font-size:11px; }
 .anima-settings-details { min-width:0; }
 .anima-settings-details > summary { min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;list-style:none;cursor:pointer;font-size:12px;font-weight:500;color:var(--anima-text); }
 .anima-settings-details > summary::-webkit-details-marker { display:none; }

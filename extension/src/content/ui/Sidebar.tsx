@@ -1101,7 +1101,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ adapter, isActive, onThemeChan
     }
     try {
       inlineChipRef.current.sync({
-        enabled: settingsRef.current.showInlineChip,
+        // Only mount the tool-count chip on a healthy connection: an error /
+        // disconnected daemon must not leave a noisy chip in the composer.
+        enabled: settingsRef.current.showInlineChip && snapshot.status === 'connected',
         anchor: adapter.getInlineAnchor(),
         status: snapshot.status,
         enabledCount: enabledTools.size,
@@ -1481,7 +1483,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ adapter, isActive, onThemeChan
   if (!open) {
     return (
       <>
-        <button className="anima-fab" style={{ display: !settings.showInlineChip || inlineChipMounted ? 'none' : undefined }} onClick={() => setOpen(true)}>
+        <button className="anima-fab" style={{ display: !settings.showInlineChip || snapshot.status !== 'connected' || inlineChipMounted ? 'none' : undefined }} onClick={() => setOpen(true)}>
           <AnimaMarkIcon size={16} />
           <span className={`anima-dot ${snapshot.status}`} />
           <span>{t('pill')}</span>
@@ -1736,17 +1738,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ adapter, isActive, onThemeChan
                   <span className="anima-settings-connection-name">Anima daemon</span>
                   <span className="anima-muted anima-settings-connection-status">{snapshot.status}</span>
                 </div>
-              <div className="anima-daemon-version-row">
-                <span className="anima-muted">{t('versionDaemon')}</span>
-                <strong className={connectedDaemonVersion ? undefined : 'anima-muted'}>
-                  {connectedDaemonVersion ? `v${connectedDaemonVersion}` : t('versionUnknown')}
-                </strong>
-              </div>
-              {!connectedDaemonVersion && (
-                <div className="anima-muted" style={{ fontSize: 11, marginTop: 5 }}>
-                  {t('versionsDisconnected')}
-                </div>
-              )}
               {versionMismatch && connectedDaemonVersion && (
                 <div className="anima-warn-text" style={{ fontSize: 11, marginTop: 6 }} role="status">
                   {t('versionMismatch', { bridge: extVersion, daemon: connectedDaemonVersion })}

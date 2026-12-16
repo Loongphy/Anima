@@ -24,7 +24,6 @@ style.textContent = ANIMA_DOCUMENT_THEME_CSS + `
   .popup-clickable { cursor:pointer; }
   .popup-clickable:hover { background:var(--anima-chip-hover); }
   .popup-endpoint { flex:1;min-width:0;overflow-wrap:anywhere;font-size:11px;color:var(--anima-text-secondary); }
-  .popup-daemon-version { flex:none;white-space:nowrap;font-size:11px;color:var(--anima-text-secondary); }
   .popup-dot { display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:var(--anima-text-muted); }
   .popup-dot.connected { background:#10b981; }
   .popup-dot.connecting { background:var(--anima-focus); }
@@ -40,6 +39,7 @@ style.textContent = ANIMA_DOCUMENT_THEME_CSS + `
   .popup-button:disabled,.popup-switch:disabled { opacity:.55;cursor:default; }
   .popup-button:focus-visible,.popup-switch:focus-visible { outline:2px solid var(--anima-focus);outline-offset:2px; }
   .popup-error { color:var(--anima-error-text);font-size:12px;overflow-wrap:anywhere; }
+  .popup-error-inline { padding:2px 9px 6px;font-size:10px;letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
   .popup-warning { color:var(--anima-warn-text);font-size:11px; }
   @media(prefers-reduced-motion:reduce) { .popup-switch::before { transition:none; } }
 `;
@@ -100,13 +100,13 @@ const Popup: React.FC = () => {
     <header className="popup-header"><div className="popup-brand"><img src="../icons/icon-48.png" alt="" width={20} height={20}/><strong>{t('brand')}</strong></div><span className="popup-version" title={t('versionBridge')}>v{version}</span></header>
     <section className="popup-card" aria-label={t('settingsConnection')}>
       <div className="popup-row"><strong>{t('settingsConnection')}</strong><span className="popup-status"><span className={`popup-dot ${snapshot.status}`} aria-hidden="true"/>{snapshot.status}</span></div>
-      <div className="popup-row"><span className="popup-endpoint">{snapshot.serverUrl}</span><span className="popup-daemon-version" title={t('versionDaemon')}>{daemonVersion?`v${daemonVersion}`:t('versionUnknown')}</span></div>
-      <div className="popup-row"><span>{t('tabTools')}</span><strong>{snapshot.counts.total}</strong></div>
+      <div className="popup-row"><span className="popup-endpoint">{snapshot.serverUrl}</span></div>
+      {snapshot.error&&<div className="popup-error popup-error-inline" role="status" title={snapshot.error}>{snapshot.error}</div>}
     </section>
     {isVersionMismatch(version,daemonVersion)&&<div className="popup-warning">{t('versionMismatch',{bridge:version,daemon:daemonVersion??'?'})}</div>}
-    {snapshot.error&&<div className="popup-error" role="status">{snapshot.error}</div>}
     <section className="popup-card" aria-label={t('tabSettings')}>
       <label className="popup-row popup-clickable"><span>{t('showInlineChip')}</span><input className="popup-switch" type="checkbox" checked={settings.showInlineChip} disabled={!loaded||busy} onChange={e=>void toggleChip(e.target.checked)}/></label>
+      <div className="popup-row"><span>{t('tabTools')}</span><strong>{snapshot.counts.total}</strong></div>
       <button type="button" className="popup-row popup-button popup-clickable" disabled={busy} onClick={()=>void openSettings()}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>{t('popupOpenSettings')}</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
     </section>
     {error&&<div role="alert" className="popup-error">{t(error==='open'?'popupUnavailable':'popupSaveFailed')}</div>}
