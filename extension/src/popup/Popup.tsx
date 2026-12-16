@@ -1,14 +1,16 @@
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DEFAULT_BRIDGE_SETTINGS, type BridgeSettings, type DaemonSnapshot, type RuntimeBroadcast } from '../shared/types.ts';
 import { createTranslator, effectiveLocale } from '../shared/i18n.ts';
 import { migrateBridgeSettings, resolveEffectiveTheme } from '../shared/settings.ts';
 import { bridgeVersion, isVersionMismatch } from '../shared/version.ts';
-import { ANIMA_THEME_CSS } from '../content/ui/designTokens.ts';
+import { ANIMA_DOCUMENT_THEME_CSS } from '../content/ui/designTokens.ts';
 
+// Set a system-aware initial theme before React renders, then apply the stored preference.
+document.documentElement.dataset.theme = resolveEffectiveTheme('auto', window.matchMedia('(prefers-color-scheme: dark)').matches);
 const style = document.createElement('style');
-style.textContent = ANIMA_THEME_CSS.replaceAll(':host', ':root').replace('all: initial;', '') + `
+style.textContent = ANIMA_DOCUMENT_THEME_CSS + `
   *,*::before,*::after { box-sizing:border-box; }
   html,body { margin:0;width:320px;background:var(--anima-bg);color:var(--anima-text);font-size:13px; }
   .popup { padding:14px;display:flex;flex-direction:column;gap:14px; }
@@ -52,21 +54,23 @@ const Popup: React.FC = () => {
   const [prefersDark,setPrefersDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
   useEffect(() => {
     let active = true;
+    let settingsUpdated = false;
     const listener = (msg:RuntimeBroadcast) => {
       if (!active) return;
       if (msg?.type === 'ANIMA_STATE_UPDATED') setSnapshot(msg.snapshot);
-      else if (msg?.type === 'ANIMA_SETTINGS_UPDATED') { setSettings(migrateBridgeSettings(msg.settings));setLoaded(true); }
+      else if (msg?.type === 'ANIMA_SETTINGS_UPDATED') { settingsUpdated = true;setSettings(migrateBridgeSettings(msg.settings));setLoaded(true); }
     };
     chrome.runtime.onMessage.addListener(listener);
     void chrome.runtime.sendMessage({type:'ANIMA_GET_STATE'}).then(res => {if(active && res?.ok && res.snapshot)setSnapshot(res.snapshot);}).catch(()=>{});
-    void chrome.runtime.sendMessage({type:'ANIMA_GET_SETTINGS'}).then(res => {if(!res?.ok || !res.settings) throw new Error('Settings unavailable');if(active){setSettings(migrateBridgeSettings(res.settings));setLoaded(true);}}).catch(()=>{if(active)setError('save');});
+    void chrome.runtime.sendMessage({type:'ANIMA_GET_SETTINGS'}).then(res => {if(!res?.ok || !res.settings) throw new Error('Settings unavailable');if(active && !settingsUpdated){setSettings(migrateBridgeSettings(res.settings));setLoaded(true);}}).catch(()=>{if(active && !settingsUpdated)setError('save');});
     const mq=window.matchMedia('(prefers-color-scheme: dark)');
     const change=(e:MediaQueryListEvent)=>setPrefersDark(e.matches);
     mq.addEventListener('change',change);
+    setPrefersDark(mq.matches);
     return ()=>{active=false;chrome.runtime.onMessage.removeListener(listener);mq.removeEventListener('change',change);};
   },[]);
   const theme=resolveEffectiveTheme(settings.theme,prefersDark);
-  useEffect(()=>{document.documentElement.dataset.theme=theme;},[theme]);
+  useLayoutEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
   const t=createTranslator(effectiveLocale(settings.language,navigator.language));
   const version=bridgeVersion();
   const daemonVersion=snapshot.status==='connected'?snapshot.daemonVersion:undefined;

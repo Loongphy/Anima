@@ -1,8 +1,9 @@
 /* Site-independent Anima semantic theme, inspired by ChatGPT neutrals. */
-export const ANIMA_THEME_CSS = `
-:host {
+function themeCss(root: string, darkRoot: string, reset: string): string {
+  return `
+${root} {
+  ${reset}
   color-scheme: light;
-  all: initial;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
 
   /* Light (soft & airy default) */
@@ -91,7 +92,7 @@ export const ANIMA_THEME_CSS = `
 }
 
 
-:host([data-theme="dark"]) {
+${darkRoot} {
   color-scheme: dark;
   --anima-bg: #212121;
   --anima-surface: #171717;
@@ -178,3 +179,8 @@ export const ANIMA_THEME_CSS = `
 }
 
 `;
+}
+
+/** Shared tokens with valid selectors for each rendering context. */
+export const ANIMA_THEME_CSS = themeCss(':host', ':host([data-theme="dark"])', 'all: initial;');
+export const ANIMA_DOCUMENT_THEME_CSS = themeCss(':root', ':root[data-theme="dark"]', '');
