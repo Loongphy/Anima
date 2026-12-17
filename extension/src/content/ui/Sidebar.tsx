@@ -395,8 +395,30 @@ export const Sidebar: React.FC<SidebarProps> = ({ adapter, isActive, onThemeChan
     };
     chrome.runtime.onMessage.addListener(listener);
 
+    // Recovery path of last resort. A push broadcast is only as reliable as
+    // the moment it is sent: if the service worker was dormant (or killed
+    // right after its last "connecting" broadcast), the page freezes on that
+    // stale snapshot until a refresh. Any message from a content script wakes
+    // the MV3 service worker, so this poll both converges a stale UI and
+    // drives reconnect attempts while a chat tab is open — without betting on
+    // chrome.alarms, whose firings Chrome may delay arbitrarily.
+    const pollTimer = setInterval(() => {
+      if (!mounted || !isActive()) return;
+      void (async () => {
+        try {
+          const stateRes = await sendRuntime({ type: 'ANIMA_GET_STATE' });
+          if (!mounted || !isActive() || !stateRes?.ok || !stateRes.snapshot) return;
+          setSnapshot(stateRes.snapshot);
+          await syncEnablementFromTools(stateRes.snapshot.tools, false);
+        } catch {
+          // Extension context reload
+        }
+      })();
+    }, 10000);
+
     return () => {
       mounted = false;
+      clearInterval(pollTimer);
       try {
         chrome.runtime.onMessage.removeListener(listener);
       } catch {
